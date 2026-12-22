@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { X, Sparkles, CheckCircle2, AlertCircle, ShieldCheck, LogIn, ExternalLink } from 'lucide-react';
 import { useFinance } from '../../context/FinanceContext';
-import { signInWithPuter, formatPuterAuthError } from '../../lib/puterClient';
+import { formatPuterAuthError } from '../../lib/puterClient';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -20,29 +20,51 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   if (!isOpen) return null;
 
-  const handlePuterLogin = async () => {
+  const handlePuterLogin = () => {
+    const puterAuth = window.puter?.auth;
+    if (!puterAuth || typeof puterAuth.signIn !== 'function') {
+      const msg =
+        'O script do Puter.js (https://js.puter.com/v2/) não carregou no navegador. Verifique a ligação à Internet ou bloqueadores de scripts e recarregue a página.';
+      console.error('[Puter Auth Error] SDK missing:', { puter: window.puter });
+      setErrorMsg(msg);
+      return;
+    }
+
+    // Invocação imediata e síncrona no clique para preservar a permissão de gesto do utilizador
+    let signInPromise: Promise<any>;
+    try {
+      signInPromise = window.puter!.auth.signIn();
+    } catch (syncErr: any) {
+      console.error('[Puter Auth Error]', syncErr);
+      setErrorMsg(formatPuterAuthError(syncErr));
+      setLoading(false);
+      return;
+    }
+
     setErrorMsg(null);
     setSuccessMsg(null);
     setLoading(true);
 
-    try {
-      const user = await signInWithPuter();
-      if (user) {
-        const username = user.username || user.email || 'Utilizador';
-        setSuccessMsg(`Sessão iniciada com sucesso como @${username}!`);
-        await checkCloudAuth();
-        setTimeout(() => {
-          onClose();
-        }, 1000);
-      } else {
-        setErrorMsg('A autenticação Puter foi cancelada ou não foi concluída.');
-      }
-    } catch (err: any) {
-      console.error('Puter auth error:', err);
-      setErrorMsg(formatPuterAuthError(err));
-    } finally {
-      setLoading(false);
-    }
+    Promise.resolve(signInPromise)
+      .then(async (user) => {
+        if (user) {
+          const username = user.username || user.email || 'Utilizador';
+          setSuccessMsg(`Sessão iniciada com sucesso como @${username}!`);
+          await checkCloudAuth();
+          setTimeout(() => {
+            onClose();
+          }, 1000);
+        } else {
+          setErrorMsg('A autenticação Puter não devolveu um utilizador (janela fechada ou cancelada).');
+        }
+      })
+      .catch((err: any) => {
+        console.error('[Puter Auth Error]', err);
+        setErrorMsg(formatPuterAuthError(err));
+      })
+      .finally(() => {
+        setLoading(false);
+      });
   };
 
   return (

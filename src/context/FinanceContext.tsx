@@ -205,7 +205,7 @@ export interface FinanceContextType {
   updateProfile: (data: Partial<UserFinancialProfile>) => void;
   checkCloudAuth: () => Promise<void>;
   checkSupabase: () => Promise<void>;
-  loginWithPuter: () => Promise<any>;
+  loginWithPuter: (authenticatedUser?: any) => Promise<any>;
   syncWithCloud: () => Promise<{ success: boolean; message: string }>;
   syncWithSupabase: () => Promise<{ success: boolean; message: string }>;
   logout: () => Promise<void>;
@@ -625,8 +625,8 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
     checkCloudAuth();
   }, [checkCloudAuth]);
 
-  const loginWithPuter = useCallback(async () => {
-    const user = await signInWithPuter();
+  const loginWithPuter = useCallback(async (authenticatedUser?: any) => {
+    const user = authenticatedUser ?? (await signInWithPuter());
     if (user) {
       const identifier = user.email || user.username || 'Utilizador Puter';
       setActiveUserEmail(identifier);

@@ -91,48 +91,57 @@ export const getAnonymousUserId = (): string => {
   return id;
 };
 
+export const extractPuterRawError = (err: any): string => {
+  if (err === null || err === undefined) {
+    return 'Erro desconhecido na autenticação Puter.';
+  }
+  if (typeof err === 'string') {
+    return err.trim() || 'Erro desconhecido na autenticação Puter.';
+  }
+  const direct = err?.error || err?.msg || err?.message;
+  if (typeof direct === 'string' && direct.trim()) {
+    return direct.trim();
+  }
+  if (direct && typeof direct === 'object') {
+    try {
+      return JSON.stringify(direct);
+    } catch {
+      return String(direct);
+    }
+  }
+  try {
+    const serialized = JSON.stringify(err);
+    if (serialized && serialized !== '{}') return serialized;
+  } catch {}
+  return String(err);
+};
+
 export const formatPuterAuthError = (err: any): string => {
-  const rawMsg = String(err?.message || err?.error || err || '').toLowerCase();
-  if (!rawMsg) {
-    return 'Não foi possível iniciar sessão no Puter. Tente novamente.';
+  const detail = extractPuterRawError(err);
+  const rawLower = detail.toLowerCase();
+
+  // Only show popup-blocked guidance when the real error explicitly indicates a popup block
+  if (rawLower.includes('popup') || rawLower.includes('blocked')) {
+    return `A janela de login do Puter foi bloqueada pelo navegador. Permita pop-ups para este site e tente novamente. (Detalhe técnico: ${detail})`;
   }
-  if (rawMsg.includes('popup') || rawMsg.includes('blocked') || rawMsg.includes('bloquead')) {
-    return 'A janela de login do Puter foi bloqueada pelo navegador. Permita pop-ups para este site e tente novamente.';
-  }
-  if (rawMsg.includes('cancel') || rawMsg.includes('closed') || rawMsg.includes('dismiss')) {
-    return 'A janela de autenticação do Puter foi fechada antes de concluir o login.';
-  }
-  if (
-    rawMsg.includes('network') ||
-    rawMsg.includes('fetch') ||
-    rawMsg.includes('offline') ||
-    rawMsg.includes('failed to load') ||
-    rawMsg.includes('timeout')
-  ) {
-    return 'Sem ligação à rede para contactar o Puter. Verifique a sua ligação à Internet e tente novamente.';
-  }
-  if (rawMsg.includes('não se encontra disponível') || rawMsg.includes('not available')) {
-    return 'O serviço Puter.js não carregou no navegador. Desative bloqueadores de scripts ou verifique a ligação à Internet.';
-  }
-  return err?.message || 'Erro durante a autenticação com o Puter.';
+
+  // Never mask other errors — always surface the real technical reason
+  return detail;
 };
 
 // ----------------------------------------------------
 // PUTER.JS AUTHENTICATION (USER-PAYS DECENTRALIZED MODEL)
 // ----------------------------------------------------
-export const signInWithPuter = async () => {
+export const signInWithPuter = () => {
   const p = getPuter();
-  if (!p || !p.auth) {
-    throw new Error('Puter.js não se encontra disponível no navegador. Verifique a ligação à Internet ou bloqueadores de scripts.');
+  if (!p?.auth || typeof p.auth.signIn !== 'function') {
+    throw new Error(
+      'O script oficial do Puter.js (https://js.puter.com/v2/) não carregou no navegador. Verifique a ligação à Internet ou bloqueadores de conteúdo e recarregue a página.'
+    );
   }
 
-  try {
-    // Must be called from user gesture (click), triggers Puter auth popup
-    const user = await p.auth.signIn();
-    return user;
-  } catch (err: any) {
-    throw new Error(formatPuterAuthError(err));
-  }
+  // Synchronous invocation to preserve transient user gesture activation
+  return p.auth.signIn();
 };
 
 export const signOutPuter = async () => {

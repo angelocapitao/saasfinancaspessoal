@@ -123,27 +123,50 @@ export const SettingsAndDiagnosticsComponent: React.FC = () => {
   const [backupFeedback, setBackupFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [confirmingReset, setConfirmingReset] = useState(false);
 
-  const handlePuterSignIn = async () => {
-    setAuthFeedback(null);
+  const handlePuterSignIn = () => {
+    const puterAuth = window.puter?.auth;
+    if (!puterAuth || typeof puterAuth.signIn !== 'function') {
+      const msg =
+        'O script do Puter.js (https://js.puter.com/v2/) não carregou no navegador. Verifique a ligação à Internet ou bloqueadores de scripts e recarregue a página.';
+      console.error('[Puter Auth Error] SDK missing:', { puter: window.puter });
+      setAuthFeedback({ type: 'error', message: msg });
+      return;
+    }
+
+    // Invocação imediata e síncrona no clique para preservar a permissão de gesto do utilizador
+    let signInPromise: Promise<any>;
     try {
-      const user = await loginWithPuter();
-      if (user) {
-        setAuthFeedback({
-          type: 'success',
-          message: `Sessão iniciada com sucesso como @${user.username || user.email || 'Utilizador'}!`,
-        });
-      } else {
+      signInPromise = window.puter!.auth.signIn();
+    } catch (syncErr: any) {
+      console.error('[Puter Auth Error]', syncErr);
+      setAuthFeedback({ type: 'error', message: formatPuterAuthError(syncErr) });
+      return;
+    }
+
+    setAuthFeedback(null);
+
+    Promise.resolve(signInPromise)
+      .then(async (user) => {
+        if (user) {
+          await loginWithPuter(user);
+          setAuthFeedback({
+            type: 'success',
+            message: `Sessão iniciada com sucesso como @${user.username || user.email || 'Utilizador'}!`,
+          });
+        } else {
+          setAuthFeedback({
+            type: 'error',
+            message: 'A autenticação Puter não devolveu um utilizador (janela fechada ou cancelada).',
+          });
+        }
+      })
+      .catch((err: any) => {
+        console.error('[Puter Auth Error]', err);
         setAuthFeedback({
           type: 'error',
-          message: 'A autenticação Puter foi cancelada antes de concluir.',
+          message: formatPuterAuthError(err),
         });
-      }
-    } catch (err: any) {
-      setAuthFeedback({
-        type: 'error',
-        message: formatPuterAuthError(err),
       });
-    }
   };
 
   const handleExportFullBackup = async () => {

@@ -97,27 +97,50 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({ isOpen, onClose 
     });
   };
 
-  const handleLoginClick = async () => {
-    setStatusFeedback(null);
-    try {
-      const user = await loginWithPuter();
-      if (user) {
-        setStatusFeedback({
-          type: 'success',
-          text: `Sessão iniciada com sucesso como @${user.username || user.email || 'Utilizador'}!`,
-        });
-      } else {
-        setStatusFeedback({
-          type: 'info',
-          text: 'A autenticação Puter foi cancelada antes de concluir.',
-        });
-      }
-    } catch (err: any) {
-      setStatusFeedback({
-        type: 'error',
-        text: formatPuterAuthError(err),
-      });
+  const handleLoginClick = () => {
+    const puterAuth = window.puter?.auth;
+    if (!puterAuth || typeof puterAuth.signIn !== 'function') {
+      const msg =
+        'O script do Puter.js (https://js.puter.com/v2/) não carregou no navegador. Verifique a ligação à Internet ou bloqueadores de scripts e recarregue a página.';
+      console.error('[Puter Auth Error] SDK missing:', { puter: window.puter });
+      setStatusFeedback({ type: 'error', text: msg });
+      return;
     }
+
+    // Invocação imediata e síncrona no clique para preservar a permissão de gesto do utilizador
+    let signInPromise: Promise<any>;
+    try {
+      signInPromise = window.puter!.auth.signIn();
+    } catch (syncErr: any) {
+      console.error('[Puter Auth Error]', syncErr);
+      setStatusFeedback({ type: 'error', text: formatPuterAuthError(syncErr) });
+      return;
+    }
+
+    setStatusFeedback(null);
+
+    Promise.resolve(signInPromise)
+      .then(async (user) => {
+        if (user) {
+          await loginWithPuter(user);
+          setStatusFeedback({
+            type: 'success',
+            text: `Sessão iniciada com sucesso como @${user.username || user.email || 'Utilizador'}!`,
+          });
+        } else {
+          setStatusFeedback({
+            type: 'info',
+            text: 'A autenticação Puter não devolveu um utilizador (janela fechada ou cancelada).',
+          });
+        }
+      })
+      .catch((err: any) => {
+        console.error('[Puter Auth Error]', err);
+        setStatusFeedback({
+          type: 'error',
+          text: formatPuterAuthError(err),
+        });
+      });
   };
 
   return (

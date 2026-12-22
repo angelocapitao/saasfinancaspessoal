@@ -45,8 +45,17 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          skipWaiting: true,
+          clientsClaim: true,
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
+          navigateFallbackDenylist: [/^https:\/\/([a-z0-9-]+\.)?puter\.com/i],
+          runtimeCaching: [
+            {
+              urlPattern: /^https:\/\/([a-z0-9-]+\.)?puter\.com(\/|$)/i,
+              handler: 'NetworkOnly',
+            },
+          ],
         },
         devOptions: {
           enabled: true,
