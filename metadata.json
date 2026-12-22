@@ -1,0 +1,8 @@
+{
+  "name": "Sasfinanças - Gestão Financeira Pessoal",
+  "description": "Aplicação SaaS interativa para gestão financeira pessoal, controlo de Saldo POS, Salvaguarda, metas dinâmicas e projeções em tempo real.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

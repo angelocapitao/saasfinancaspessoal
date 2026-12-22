@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b132b" />
+      <stop offset="50%" stop-color="#1c2541" />
+      <stop offset="100%" stop-color="#070b14" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f2fe" />
+      <stop offset="100%" stop-color="#4facfe" />
+    </linearGradient>
+    <linearGradient id="shield" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0.05" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="16" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Background Circle -->
+  <rect width="512" height="512" rx="128" fill="url(#bg)" />
+  <rect width="504" height="504" x="4" y="4" rx="124" stroke="url(#accent)" stroke-width="4" stroke-opacity="0.4" fill="none" />
+
+  <!-- Shield Shape (Salvaguarda & Segurança) -->
+  <path d="M256 96 C336 96, 384 128, 384 128 C384 272, 320 376, 256 416 C192 376, 128 272, 128 128 C128 128, 176 96, 256 96 Z" 
+        fill="url(#shield)" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Glowing Finanças "S" & Growth Arrow Motif -->
+  <!-- Rising Chart Line & Arrow -->
+  <path d="M176 312 L224 256 L272 288 L344 192" stroke="#00f2fe" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+  <path d="M304 192 L344 192 L344 232" stroke="#00f2fe" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Center 'S' Stylized Curve for Sasfinanças -->
+  <path d="M280 184 C260 170 230 174 216 190 C202 206 206 226 226 236 L286 266 C308 277 314 298 300 316 C284 336 250 338 228 324" 
+        stroke="#ffffff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+  
+  <!-- Central Sparkles / POS Dots -->
+  <circle cx="224" cy="256" r="6" fill="#00f2fe" />
+  <circle cx="272" cy="288" r="6" fill="#00f2fe" />
+  <circle cx="344" cy="192" r="7" fill="#ffffff" />
+</svg>

@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-main: #070b14;
+    --card-bg: rgba(13, 23, 46, 0.7);
+    --card-border: rgba(56, 189, 248, 0.12);
+  }
+
+  /* 
+   * SCROLLBAR & WHEEL EVENT FIX:
+   * Do NOT apply touch-action: manipulation or overscroll-behavior-y: none on html/body,
+   * which can block native mouse wheel events and trackpad scrolling in browsers and iFrames.
+   */
+  html {
+    background-color: #070b14;
+    color: #f1f5f9;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: #070b14;
+    color: #f1f5f9;
+    min-height: 100vh;
+    overflow-x: hidden;
+    overflow-y: visible;
+  }
+
+  button, input, select, textarea, a {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Fix click blocking in Windows/PC installed PWA / app shortcut windows */
+header,
+nav,
+header button,
+nav button,
+.app-nav-interactive,
+.app-nav-tab-btn {
+  position: relative;
+  z-index: 9999;
+  pointer-events: auto;
+  -webkit-app-region: no-drag;
+}
+
+/* Safe area insets for notched iPhones and Android navigation bars */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.safe-bottom-nav {
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* Touch targets (Minimum 44px for thumb accessibility) */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+}
+
+/* Custom Glassmorphism Card Style (GPU accelerated) */
+.glass-panel {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(11, 19, 43, 0.8) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(56, 189, 248, 0.12);
+  box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.3);
+  transform: translateZ(0);
+}
+
+.glass-panel-glow {
+  background: linear-gradient(135deg, rgba(14, 30, 64, 0.92) 0%, rgba(10, 20, 48, 0.85) 100%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 242, 254, 0.25);
+  box-shadow: 0 0 20px -5px rgba(0, 242, 254, 0.12), 0 6px 24px 0 rgba(0, 0, 0, 0.35);
+  transform: translateZ(0);
+}
+
+.glass-card-interactive {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(13, 27, 62, 0.7) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(56, 189, 248, 0.15);
+  transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.15s ease, box-shadow 0.15s ease;
+  transform: translateZ(0);
+  touch-action: manipulation;
+}
+
+.glass-card-interactive:active {
+  transform: scale(0.985) translateZ(0);
+}
+
+@media (hover: hover) {
+  .glass-card-interactive:hover {
+    border-color: rgba(0, 242, 254, 0.4);
+    transform: translateY(-2px) translateZ(0);
+    box-shadow: 0 8px 20px -4px rgba(0, 242, 254, 0.1), 0 4px 12px 0 rgba(0, 0, 0, 0.25);
+  }
+}
+
+/* Glowing text utilities */
+.text-glow-cyan {
+  text-shadow: 0 0 14px rgba(0, 242, 254, 0.4);
+}
+
+.text-glow-blue {
+  text-shadow: 0 0 14px rgba(59, 130, 246, 0.4);
+}
+
+/* Custom wide high-contrast scrollbars (easy to drag on desktop and touch) */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(7, 11, 20, 0.95);
+  border: 1px solid rgba(56, 189, 248, 0.15);
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #00f2fe 0%, #0284c7 100%);
+  border: 2px solid rgba(7, 11, 20, 0.95);
+  border-radius: 8px;
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3), 0 0 10px rgba(0, 242, 254, 0.4);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #38bdf8 0%, #38bdf8 100%);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.7);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background: #38bdf8;
+}
+
+/* Firefox scrollbar support */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #00f2fe rgba(7, 11, 20, 0.95);
+}
+
+/* Hide scrollbar utility for horizontal scroll tabs */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Number font */
+.font-mono-numeric {
+  font-family: 'JetBrains Mono', monospace;
+  font-feature-settings: 'tnum' on, 'lnum' on;
+}
